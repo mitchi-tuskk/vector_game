@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ベクトル航海</title>
+<meta name="claude:search" content="数学C「ベクトルの分解」の演習ゲーム。2種類のエンジンのベクトルを何倍するかを計算して入力し、海図の上の船を目的地まで進める。基本・標準・挑戦の3段階で計9問、数値は毎回変わる。海図風の画面の学習教材、数学パズル。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--sea:#d9e8ee;--paper:#f7fafb;--ink:#17324d;--sub:#4a6379;--line:#a9c3cf;--grid:#bcd3dc;--a:#a81f70;--b:#00705f;--c:#8a5a00;--goal:#f0c64f;--btn:#17324d;--btnt:#fff;--bad:#a8321f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--sea:#12303f;--paper:#0c212d;--ink:#e4eff4;--sub:#a5bdc9;--line:#3a5b6b;--grid:#23475a;--a:#ff8cc8;--b:#5fd6bf;--c:#f0b95a;--goal:#f0c64f;--btn:#e4eff4;--btnt:#0c212d;--bad:#ff9e8a}}
+:root[data-theme="dark"]{color-scheme:dark;--sea:#12303f;--paper:#0c212d;--ink:#e4eff4;--sub:#a5bdc9;--line:#3a5b6b;--grid:#23475a;--a:#ff8cc8;--b:#5fd6bf;--c:#f0b95a;--goal:#f0c64f;--btn:#e4eff4;--btnt:#0c212d;--bad:#ff9e8a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:12px 16px 24px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:12px}
+h1,h2{font-family:"Klee One","BIZ UDPGothic",sans-serif;font-weight:600;margin:0;line-height:1.4}
+h1{font-size:1.5rem}h2{font-size:1.2rem}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;flex:1}
+.stage{display:flex;align-items:center;gap:4px;font-size:.875rem}
+.stage span{margin-right:2px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--line);border-radius:4px;min-height:40px;padding:4px 12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--goal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.dot{width:36px;min-height:36px;padding:0;border-radius:50%}
+.dot.ok{background:var(--b);color:var(--paper);border-color:var(--b)}
+.dot.ng{border:2px dashed var(--bad)}
+.dot[aria-current=true]{box-shadow:0 0 0 3px var(--goal)}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:20px;align-items:start}
+#chart{display:block;width:100%;background:var(--sea);border:3px double var(--line)}
+#chart text{fill:var(--sub);font-size:12px;font-family:inherit}
+#chart text.big{fill:var(--ink);font-size:15px;font-weight:700}
+.vals{margin:8px 0;padding:0;list-style:none;font-size:1.1rem}
+.v{position:relative;display:inline-block;font-family:"Times New Roman",serif;font-style:italic;font-size:1.15em;line-height:1;padding-top:.32em}
+.v::before{content:"";position:absolute;left:0;right:-1px;top:.16em;border-top:1.5px solid}
+.v::after{content:"";position:absolute;right:-1px;top:calc(.16em - 2px);width:5px;height:5px;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.ca{color:var(--a)}.cb{color:var(--b)}.cc{color:var(--c)}
+i{font-family:"Times New Roman",serif;font-size:1.1em}
+.inrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0}
+.inrow label{display:flex;align-items:center;gap:6px;font-size:1.15rem}
+input{font:inherit;width:84px;height:46px;text-align:center;color:var(--ink);background:var(--paper);border:2px solid currentColor;border-radius:4px}
+.ca input{border-color:var(--a)}.cb input{border-color:var(--b)}
+.pad{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.pad button{padding:0;min-height:44px}
+.go{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:700;min-height:48px;padding:4px 24px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#msg{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#msg p{margin:0 0 6px}
+.good{color:var(--b);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.work{margin:6px 0;padding-left:12px;border-left:3px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr);gap:10px}#chart{max-height:52vh}.wrap{padding:8px 12px 20px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>ベクトル航海</h1><nav id="nav" aria-label="問題を選ぶ"></nav><button id="rbtn">成績を見る</button></header>
+<main class="main" id="game">
+<svg id="chart" viewBox="0 0 560 560" role="img" aria-label="海図"></svg>
+<section>
+<h2 id="ttl"></h2><div id="mission"></div>
+<div id="controls">
+<div class="inrow"><label class="ca"><i>p</i> = <input id="p" inputmode="none" autocomplete="off" maxlength="7"></label><label class="cb"><i>q</i> = <input id="q" inputmode="none" autocomplete="off" maxlength="7"></label></div>
+<div class="pad" id="pad"></div>
+<div class="row"><button class="go" id="go">発射する</button><span id="left"></span></div>
+</div>
+<div id="msg" aria-live="polite"></div>
+</section></main>
+<main id="result" hidden></main>
+</div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id), KEY="vector-voyage-1", STG=["基本","標準","挑戦"];
+const R=(l,h)=>l+Math.floor(Math.random()*(h-l+1)), NZ=m=>(Math.random()<.5?-1:1)*R(1,m);
+const V=(s,c)=>`<span class="v ${c||""}">${s}</span>`, fz=n=>Math.abs(n%1)<1e-9?String(Math.round(n)).replace("-","−"):(Math.abs(n*2%1)<1e-9?(n<0?"−":"")+Math.abs(Math.round(n*2))+"/2":String(+n.toFixed(2)).replace("-","−"));
+const pt=v=>`(${fz(v[0])}, ${fz(v[1])})`;
+const term=(k,s)=>(Math.abs(k)===1?"":fz(Math.abs(k)))+`<i>${s}</i>`;
+const lin=(k,l)=>(k<0?"−":"")+term(k,"p")+(l<0?" − ":" + ")+term(l,"q");
+// ---- 問題生成 ----
+function gen(i){
+  const lv=Math.floor(i/3);
+  for(;;){
+    const a=lv?[NZ(3),NZ(3)]:[R(1,3),R(1,3)], b=lv?[NZ(3),NZ(3)]:[(i?-1:1)*R(1,3),R(1,3)];
+    const det=a[0]*b[1]-a[1]*b[0]; if(!det||(lv&&Math.abs(det)<2))continue;
+    let p,q,s=[0,0],c=[0,0];
+    if(lv===0){p=R(1,3);q=R(1,3)}
+    else if(i===3){p=R(1,3);q=-R(1,3)}
+    else if(i===4){p=-R(1,4);q=R(1,4)}
+    else{p=NZ(4);q=NZ(4)}
+    if(i===6)s=[NZ(4),NZ(4)];
+    if(i===7){p=NZ(7)/2;q=NZ(7)/2;if(p%1===0&&q%1===0)continue}
+    if(i===8)c=[NZ(3),NZ(3)];
+    if(p===q)continue;
+    const m=[s[0]+c[0]+p*a[0],s[1]+c[1]+p*a[1]], t=[m[0]+q*b[0],m[1]+q*b[1]];
+    if(t.some(x=>x%1!==0||Math.abs(x)>9)||m.some(x=>Math.abs(x)>9))continue;
+    if(Math.hypot(t[0]-s[0],t[1]-s[1])<3)continue;
+    return{a,b,p,q,s,c,t,shots:[]};
+  }
+}
+let S;
+function fresh(){S={cur:0,P:Array.from({length:9},(_,i)=>gen(i)),rec:Array(9).fill(null)}}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.P||S.P.length!==9)fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S.P[S.cur];
+// ---- 海図 ----
+let rng=10;
+const X=x=>280+x*265/rng, Y=y=>280-y*265/rng;
+function arrow(f,t,col,w,op){
+  const x1=X(f[0]),y1=Y(f[1]),x2=X(t[0]),y2=Y(t[1]),L=Math.hypot(x2-x1,y2-y1);if(L<2)return"";
+  const h=Math.min(12,L*.6),u=(x2-x1)/L,v=(y2-y1)/L,bx=x2-u*h,by=y2-v*h;
+  return`<g opacity="${op||1}"><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="var(--${col})" stroke-width="${w}"/><path d="M${x2} ${y2}L${bx-v*h*.5} ${by+u*h*.5}L${bx+v*h*.5} ${by-u*h*.5}Z" fill="var(--${col})"/></g>`;
+}
+const add=(u,v,k=1)=>[u[0]+k*v[0],u[1]+k*v[1]];
+function path(o,p,q){const r=[[o.s,null]];let z=o.s;if(o.c[0]||o.c[1]){z=add(z,o.c);r.push([z,"c"])}z=add(z,o.a,p);r.push([z,"a"]);z=add(z,o.b,q);r.push([z,"b"]);return r}
+function draw(trail,ship){
+  const o=P();let g="";const st=rng>30?10:rng>14?5:1;
+  for(let k=-Math.floor(rng/st)*st;k<=rng;k+=st){
+    const w=k===0?1.8:(k%5===0?1.1:.6),c=k===0?"sub":(k%5===0?"line":"grid");
+    g+=`<path d="M${X(k)} 0V560M0 ${Y(k)}H560" stroke="var(--${c})" stroke-width="${w}" fill="none"/>`;
+    if(k&&k%5===0)g+=`<text x="${X(k)+3}" y="${Y(0)+14}">${fz(k)}</text><text x="${X(0)+4}" y="${Y(k)-3}">${fz(k)}</text>`;
+  }
+  g+=`<text x="${X(0)-14}" y="${Y(0)+14}">O</text><text x="546" y="${Y(0)-6}">x</text><text x="${X(0)+8}" y="13">y</text>`;
+  g+=`<circle cx="${X(o.t[0])}" cy="${Y(o.t[1])}" r="13" fill="var(--goal)" stroke="var(--ink)" stroke-width="2"/><circle cx="${X(o.t[0])}" cy="${Y(o.t[1])}" r="4" fill="#17324d"/>`;
+  const tx=X(o.t[0]),lx=tx>440?tx-84:tx+18;
+  g+=`<text class="big" x="${lx}" y="${Y(o.t[1])+(o.t[1]>8?22:-10)}">T ${pt(o.t)}</text>`;
+  if(!trail)g+=arrow(o.s,add(o.s,o.a),"a",3)+arrow(o.s,add(o.s,o.b),"b",3);
+  else for(const s of trail)g+=arrow(s[0],s[1],s[2],4.5);
+  ship=ship||o.s;
+  g+=`<g transform="translate(${X(ship[0])} ${Y(ship[1])})"><path d="M-13 3H13L8 11H-8Z" fill="var(--ink)"/><path d="M-1 1V-16L-11 1ZM2 1V-12L10 1Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></g>`;
+  $("chart").innerHTML=g;
+}
+// ---- 表示 ----
+let busy=false,last=null;
+function nav(){
+  $("nav").innerHTML=STG.map((n,k)=>`<div class="stage"><span>${n}</span>${[0,1,2].map(j=>{const i=k*3+j,r=S.rec[i],ok=r&&(r.ok||r.retry);return`<button class="dot ${r?(ok?"ok":"ng"):""}" data-i="${i}" aria-current="${i===S.cur}" aria-label="${n} ${j+1}問目${r?(ok?" 到達":" 未到達"):""}">${j+1}</button>`}).join("")}</div>`).join("");
+}
+function show(){
+  const o=P(),i=S.cur;rng=10;nav();
+  $("ttl").textContent=`${STG[Math.floor(i/3)]} ${i%3+1}問目`;
+  const wind=o.c[0]||o.c[1],off=o.s[0]||o.s[1];
+  const eq=`${V(off?"AT":"OT")} = <i>p</i>${V("a","ca")} + <i>q</i>${V("b","cb")}${wind?" + "+V("c","cc"):""}`;
+  $("mission").innerHTML=`<p style="margin:4px 0">${off?`船は点 A ${pt(o.s)} にいます。`:""}${wind?`海流 ${V("c","cc")} にも1回分流されます。`:""}エンジンを何倍で動かせば、目的地 T に着くでしょう。</p><ul class="vals"><li class="ca">${V("a")} = ${pt(o.a)}</li><li class="cb">${V("b")} = ${pt(o.b)}</li>${wind?`<li class="cc">${V("c")} = ${pt(o.c)}</li>`:""}<li>T ${pt(o.t)}</li></ul><p style="margin:4px 0">${eq} となる <i>p</i>, <i>q</i> を求めよう。${i===7?"答えは分数か小数で入力できます。":""}</p>`;
+  $("p").value=$("q").value="";$("msg").innerHTML="";
+  $("left").textContent=`残り ${3-o.shots.length} 発`;
+  const done=o.shots.length>=3||o.done;$("controls").hidden=done;
+  if(done){const s=o.shots[o.shots.length-1];last=s;finish(s);final(s)}
+  else if(o.shots.length){const s=o.shots[o.shots.length-1];draw();miss(s)}
+  else draw();
+}
+function parse(s){
+  s=s.normalize("NFKC").replace(/[−ー–—‐]/g,"-").replace(/\s/g,"");
+  const m=s.match(/^([+-]?\d+(?:\.\d+)?)(?:\/(\d+))?$/);if(!m||m[2]&&+m[2]===0)return null;
+  return +m[1]/(m[2]?+m[2]:1);
+}
+const eqn=(x,y)=>Math.abs(x-y)<1e-6;
+function solve(o,z){const d=o.a[0]*o.b[1]-o.a[1]*o.b[0];return[(z[0]*o.b[1]-z[1]*o.b[0])/d,(o.a[0]*z[1]-o.a[1]*z[0])/d]}
+function diag(o,s){
+  const [p,q]=s,is=(x)=>eqn(p,x[0])&&eqn(q,x[1]);
+  if((o.s[0]||o.s[1])&&is(solve(o,o.t)))return["始点の見落とし",`出発点は O ではなく A です。${V("AT")} = ${V("OT")} − ${V("OA")} を先に求めよう。`];
+  if(o.c[0]||o.c[1]){
+    if(is(solve(o,o.t)))return["海流の見落とし",`海流 ${V("c","cc")} の分が式に入っていません。`];
+    if(is(solve(o,add(o.t,o.c))))return["移項の符号ミス",`${V("c","cc")} を移項するときの符号を確かめよう。`];
+  }
+  if(is([o.q,o.p]))return["p と q の取り違え","<i>p</i> と <i>q</i> が逆になっています。"];
+  if(is([-o.p,-o.q]))return["符号ミス","<i>p</i> も <i>q</i> も符号が逆です。"];
+  if(is([-o.p,o.q]))return["符号ミス","<i>p</i> の符号を確かめよう。"];
+  if(is([o.p,-o.q]))return["符号ミス","<i>q</i> の符号を確かめよう。"];
+  if(eqn(p,o.p))return["代入後の計算ミス","<i>p</i> は合っています。<i>q</i> を求める計算を見直そう。"];
+  if(eqn(q,o.q))return["代入後の計算ミス","<i>q</i> は合っています。<i>p</i> を求める計算を見直そう。"];
+  const e=path(o,p,q).pop()[0];
+  if(eqn(e[0],o.t[0]))return["y成分の式のミス","<i>x</i> 成分は合っています。<i>y</i> 成分の式を見直そう。"];
+  if(eqn(e[1],o.t[1]))return["x成分の式のミス","<i>y</i> 成分は合っています。<i>x</i> 成分の式を見直そう。"];
+  return["その他の計算ミス","両辺の <i>x</i> 成分どうし、<i>y</i> 成分どうしを比べて、連立方程式を作ろう。"];
+}
+const net=o=>add(add(o.t,o.s,-1),o.c,-1);
+function system(o){const z=net(o);return`<div class="work"><i>x</i> 成分：${lin(o.a[0],o.b[0])} = ${fz(z[0])}<br><i>y</i> 成分：${lin(o.a[1],o.b[1])} = ${fz(z[1])}</div>`}
+function answer(o){
+  const z=net(o),d=o.a[0]*o.b[1]-o.a[1]*o.b[0],k=d<0?-1:1,n=(z[0]*o.b[1]-z[1]*o.b[0])*k;
+  const pre=(o.s[0]||o.s[1])?`<p>${V("AT")} = ${V("OT")} − ${V("OA")} = ${pt(z)}</p>`:(o.c[0]||o.c[1])?`<p>${V("OT")} − ${V("c","cc")} = ${pt(z)}</p>`:"";
+  return pre+system(o)+`<p><i>q</i> を消去すると ${term(d*k,"p")} = ${fz(n)} なので、<b><i>p</i> = ${fz(o.p)}, <i>q</i> = ${fz(o.q)}</b></p>`;
+}
+function miss(s){
+  const o=P(),e=path(o,s[0],s[1]).pop()[0],d=diag(o,s);
+  $("msg").innerHTML=`<p class="bad">${pt(e)} に着きました。目的地とずれています。</p><p>${d[1]}</p>${o.shots.length>=2?"<p>成分ごとの式はこうなります。</p>"+system(o):""}`;
+}
+function finish(s){
+  const o=P(),ok=eqn(s[0],o.p)&&eqn(s[1],o.q),n=S.rec.findIndex(r=>!r);
+  $("controls").hidden=true;
+  $("msg").innerHTML=(ok?`<p class="good">到着！ ${o.shots.length} 発目で成功しました。</p>`:`<p class="bad">3発とも届きませんでした。解き方を確かめよう。</p>`)+answer(o)+
+   `<div class="row">${n<0?`<button class="go" data-act="res">成績を見る</button>`:`<button class="go" data-act="next" data-n="${n}">次の航海へ</button>`}<button data-act="again">数値を変えてもう一度</button></div>`;
+}
+function fit(o,s){let m=9;path(o,s[0],s[1]).forEach(r=>m=Math.max(m,Math.abs(r[0][0]),Math.abs(r[0][1])));rng=m+1}
+function final(s){const o=P();fit(o,s);const r=path(o,s[0],s[1]);draw(r.slice(1).map((x,i)=>[r[i][0],x[0],x[1]]),r[r.length-1][0])}
+function fire(){
+  if(busy)return;const o=P(),p=parse($("p").value),q=parse($("q").value);
+  if(p===null||q===null){$("msg").innerHTML=`<p class="bad"><i>p</i> と <i>q</i> の両方に数を入力しよう。分数は 3/2 のように書けます。</p>`;return}
+  if(Math.abs(p)>20||Math.abs(q)>20){$("msg").innerHTML=`<p class="bad">−20 から 20 までの数を入力しよう。</p>`;return}
+  if(o.shots.some(s=>eqn(s[0],p)&&eqn(s[1],q))){$("msg").innerHTML=`<p class="bad">その組はもう発射しました。別の値を入力しよう。</p>`;return}
+  const s=[p,q],ok=eqn(p,o.p)&&eqn(q,o.q),idx=S.cur;
+  o.shots.push(s);if(ok)o.done=true;
+  if(ok||o.shots.length>=3){
+    if(!S.rec[idx])S.rec[idx]={ok,n:o.shots.length,miss:o.shots.filter(x=>!(eqn(x[0],o.p)&&eqn(x[1],o.q))).map(x=>diag(o,x)[0])};
+    else if(ok)S.rec[idx].retry=true;
+  }
+  save();busy=true;$("go").disabled=true;$("msg").innerHTML="<p>航海中です。</p>";$("left").textContent=`残り ${3-o.shots.length} 発`;fit(o,s);
+  const sm=matchMedia("(max-width:760px)").matches;if(sm)$("chart").scrollIntoView({block:"start"});
+  const r=path(o,p,q),fin=()=>{busy=false;$("go").disabled=false;final(s);nav();if(o.done||o.shots.length>=3)finish(s);else miss(s);if(sm)setTimeout(()=>$("msg").scrollIntoView({block:"end",behavior:"smooth"}),700)};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return fin();
+  const t0=performance.now(),D=900,N=r.length-1;
+  (function f(now){const u=Math.max(0,(now-t0)/D);if(u>=N)return fin();
+    const k=Math.floor(u),w=u-k,e=w*w*(3-2*w),A=r[k][0],B=r[k+1][0],c=[A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e];
+    const tr=[];for(let j=0;j<k;j++)tr.push([r[j][0],r[j+1][0],r[j+1][1]]);tr.push([A,c,r[k+1][1]]);draw(tr,c);requestAnimationFrame(f)})(t0);
+}
+function results(ask){
+  $("game").hidden=true;$("result").hidden=false;$("rbtn").textContent="問題に戻る";
+  const all={};S.rec.forEach(r=>r&&r.miss.forEach(m=>all[m]=(all[m]||0)+1));
+  const rows=STG.map((n,k)=>{const x=S.rec.slice(k*3,k*3+3).filter(Boolean),ok=x.filter(r=>r.ok).length;return`<tr><th>${n}</th><td>${x.length} / 3</td><td>${ok}</td><td>${x.filter(r=>r.ok&&r.n===1).length}</td><td>${x.length?Math.round(ok/x.length*100)+"%":"まだ"}</td></tr>`}).join("");
+  const ms=Object.entries(all).sort((a,b)=>b[1]-a[1]);
+  $("result").innerHTML=`<h2>ベクトルの分解の成績</h2><div class="scroll"><table><thead><tr><th>段階</th><th>解いた問題</th><th>到達</th><th>1発で到達</th><th>到達率</th></tr></thead><tbody>${rows}</tbody></table></div><h2>間違え方</h2>${ms.length?`<ul>${ms.map(m=>`<li>${m[0]}：${m[1]}回</li>`).join("")}</ul>`:"<p>まだ間違いはありません。</p>"}<p>「もう一度」で解き直した結果は、この表には入りません。</p><div class="row">${ask?`<span>成績を消して、新しい9問を始めますか？</span><button class="go" data-act="reset">消して始める</button><button data-act="cancel">やめる</button>`:`<button data-act="ask">新しい9問を始める</button>`}</div>`;
+}
+function game(){$("result").hidden=true;$("game").hidden=false;$("rbtn").textContent="成績を見る";show()}
+let act=$("p");["p","q"].forEach(k=>{$(k).addEventListener("focus",()=>act=$(k));$(k).addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)fire()})});
+$("pad").innerHTML=["1","2","3","4","5","−","消す","6","7","8","9","0","/","."].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("");
+$("pad").addEventListener("mousedown",e=>e.preventDefault());
+$("pad").addEventListener("click",e=>{const k=e.target.dataset.k;if(!k)return;if(k==="消す")act.value=act.value.slice(0,-1);else if(act.value.length<7)act.value+=k;act.focus()});
+$("go").onclick=fire;$("rbtn").onclick=()=>{if(!busy)$("result").hidden?results():game()};
+document.addEventListener("click",e=>{
+  if(busy)return;const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.i!==undefined){S.cur=+b.dataset.i;save();game()}
+  const a=b.dataset.act;if(!a)return;
+  if(a==="next"){S.cur=+b.dataset.n;save();game()}
+  if(a==="again"){S.P[S.cur]=gen(S.cur);save();show()}
+  if(a==="res"||a==="cancel")results();
+  if(a==="ask")results(true);
+  if(a==="reset"){fresh();save();game()}
+});
+show();save();
+})();
+</script></body></html>
